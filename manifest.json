@@ -3,7 +3,7 @@
   "id": "guykawaii.shortcut-peek",
   "name": "Shortcut Peek",
   "version": "1.0.0",
-  "author": "007cubed",
+  "author": "00rwx",
   "description": "Pops up the keyboard shortcut when you launch something with the mouse that already has one.",
   "kinds": ["service"],
   "entryPoints": { "service": "Service.qml" }
