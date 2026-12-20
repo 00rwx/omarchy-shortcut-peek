@@ -13,6 +13,9 @@ const binds = P.prepare({
     { combo: "SUPER SHIFT + F", description: "File manager", dispatcher: "exec", arg: "omarchy-launch-nautilus" },
     { combo: "SUPER SHIFT + T", description: "Activity", dispatcher: "exec", arg: "omarchy-launch-or-focus-tui btop" },
     { combo: "SUPER SHIFT + R", description: "Orca", dispatcher: "exec", arg: "omarchy-launch-or-focus '^orca$' 'uwsm-app -- gtk-launch orca'" },
+    { combo: "SUPER + E", description: "T3 Code", dispatcher: "exec", arg: "omarchy-launch-or-focus '^com\\.t3tools\\.T3Code$' 'uwsm-app -- t3code.desktop'" },
+    { combo: "SUPER + D", description: "Desktop app", dispatcher: "exec", arg: "uwsm-app -- example-app.desktop" },
+    { combo: "SUPER + V", description: "Regex focus", dispatcher: "exec", arg: "omarchy-launch-or-focus '^(alpha|beta)$' 'uwsm-app -- alpha'" },
     { combo: "SUPER + PRINT", description: "Color picker", dispatcher: "exec", arg: "pkill hyprpicker || hyprpicker -a" },
     { combo: "SUPER SHIFT + X", description: "X", dispatcher: "exec", arg: "omarchy-launch-webapp https://x.com/" },
     { combo: "PRINT", description: "Screenshot", dispatcher: "exec", arg: "omarchy-cmd-screenshot" },
@@ -35,6 +38,14 @@ const tests = {
     assert.strictEqual(combo(P.matchWindow(binds, "org.omarchy.btop", null)), "SUPER SHIFT + T"),
   "gtk-launch inside launch-or-focus resolves to the desktop id": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "orca", null)), "SUPER SHIFT + R"),
+  "launch-or-focus matches its literal focus window class": () =>
+    assert.strictEqual(combo(P.matchWindow(binds, "com.t3tools.T3Code", null)), "SUPER + E"),
+  "uwsm-app desktop entry strips .desktop suffix to match entry id": () =>
+    assert.strictEqual(combo(P.matchWindow(binds, "org.example.App", { id: "example-app.desktop", command: ["example-bin"] })), "SUPER + D"),
+  "launch-or-focus ignores wildcard regex focus patterns as literal classes": () => {
+    assert.strictEqual(combo(P.matchWindow(binds, "alpha", null)), "SUPER + V")
+    assert.strictEqual(P.matchWindow(binds, "(alpha|beta)", null), null)
+  },
   "web app window matches host": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "brave-x.com__-Default", null)), "SUPER SHIFT + X"),
   "media key never wins over a real shortcut": () =>

@@ -71,6 +71,14 @@ function webappSignature(url, cmd) {
   return { kind: "webapp", host: host, path: path.replace(/\//g, "_").toLowerCase(), cmd: cmd }
 }
 
+// Extract a literal class name from an omarchy-launch-or-focus pattern like
+// "^com\\.t3tools\\.T3Code$"; ignore patterns containing unescaped regex syntax.
+function literalClass(pattern) {
+  var p = String(pattern || "").replace(/^\^|\$$/g, "")
+  if (!p || /[.*+?|()[\]{}^$]/.test(p.replace(/\\./g, ""))) return ""
+  return p.replace(/\\(.)/g, "$1").toLowerCase()
+}
+
 function signatureForCommand(command, defaults) {
   var tokens = stripWrappers(lastCommand(shellSplit(command)))
   if (!tokens.length) return null
@@ -87,8 +95,15 @@ function signatureForCommand(command, defaults) {
     return appId ? { kind: "tui", value: appId.toLowerCase(), cmd: t0 } : null
   }
   if (t0 === "omarchy-launch-or-focus") {
-    var inner = tokens.length > 2 ? signatureForCommand(tokens.slice(2).join(" "), d) : null
-    return inner || (tokens[1] ? { kind: "app", value: String(tokens[1]).toLowerCase(), cmd: t0 } : null)
+    var cls = literalClass(tokens[1])
+    var launchTokens = tokens[2] === "--" ? tokens.slice(3) : tokens.slice(2)
+    var inner = launchTokens.length ? signatureForCommand(launchTokens.join(" "), d) : null
+    if (inner) {
+      if (cls && inner.kind === "app" && cls !== inner.value) inner.windowClass = cls
+      return inner
+    }
+    var val = cls || String(tokens[1] || "").toLowerCase()
+    return val ? { kind: "app", value: val, cmd: t0 } : null
   }
   if (t0 === "omarchy-launch-browser") return { kind: "app", value: String(d.browser || "").toLowerCase(), cmd: t0 }
   if (t0 === "omarchy-launch-nautilus" || t0 === "omarchy-launch-nautilus-cwd") return { kind: "app", value: "nautilus", cmd: t0 }
@@ -105,7 +120,7 @@ function signatureForCommand(command, defaults) {
     return null
   }
   if (t0.indexOf("omarchy-") === 0) return { kind: "cmd", cmd: t0 }
-  return { kind: "app", value: t0.toLowerCase(), cmd: t0 }
+  return { kind: "app", value: t0.replace(/\.desktop$/i, "").toLowerCase(), cmd: t0 }
 }
 
 function signature(bind, defaults) {
@@ -184,7 +199,7 @@ function matchWindow(binds, cls, entry) {
     if (!s) continue
     var score = 0
     if (s.kind === "app" && s.value) {
-      if (s.value === c) score = 20
+      if (s.value === c || s.windowClass === c) score = 20
       else if (entryCmd && s.value === entryCmd) score = 15
       else if (entryId && s.value === entryId) score = 12
     } else if (s.kind === "tui") {
