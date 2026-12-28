@@ -42,6 +42,8 @@ const tests = {
     const cwdBinds = P.prepare({ binds: [{ combo: "SUPER SHIFT ALT + F", description: "File manager (cwd)", dispatcher: "exec", arg: "omarchy-launch-files-cwd" }] })
     assert.strictEqual(combo(P.matchWindow(cwdBinds, "folio", null)), "SUPER SHIFT ALT + F")
   },
+  "file picker dialog is not the Files window": () =>
+    assert.strictEqual(P.matchWindow(binds, "folio-chooser", { id: "folio-chooser.desktop", command: ["folio", "chooser"] }), null),
   "TUI window matches by app id": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "org.omarchy.btop", null)), "SUPER SHIFT + T"),
   "gtk-launch inside launch-or-focus resolves to the desktop id": () =>
