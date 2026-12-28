@@ -16,6 +16,8 @@ const binds = P.prepare({
     { combo: "SUPER + E", description: "T3 Code", dispatcher: "exec", arg: "omarchy-launch-or-focus '^com\\.t3tools\\.T3Code$' 'uwsm-app -- t3code.desktop'" },
     { combo: "SUPER + D", description: "Desktop app", dispatcher: "exec", arg: "uwsm-app -- example-app.desktop" },
     { combo: "SUPER + V", description: "Regex focus", dispatcher: "exec", arg: "omarchy-launch-or-focus '^(alpha|beta)$' 'uwsm-app -- alpha'" },
+    { combo: "SUPER ALT + E", description: "Files", dispatcher: "exec", arg: "omarchy-launch-files" },
+    { combo: "SUPER + G", description: "Separator form", dispatcher: "exec", arg: "omarchy-launch-or-focus '^org\\.example\\.Gadget$' -- uwsm-app -- gadget.desktop" },
     { combo: "SUPER + PRINT", description: "Color picker", dispatcher: "exec", arg: "pkill hyprpicker || hyprpicker -a" },
     { combo: "SUPER SHIFT + X", description: "X", dispatcher: "exec", arg: "omarchy-launch-webapp https://x.com/" },
     { combo: "PRINT", description: "Screenshot", dispatcher: "exec", arg: "omarchy-cmd-screenshot" },
@@ -34,12 +36,22 @@ const tests = {
     assert.strictEqual(combo(P.matchWindow(binds, "brave-origin", null)), "SUPER SHIFT + RETURN"),
   "nautilus window matches through its desktop entry": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "org.gnome.Nautilus", { id: "org.gnome.Nautilus.desktop", command: ["nautilus", "--new-window"] })), "SUPER SHIFT + F"),
+  "Files window matches the Files launcher": () =>
+    assert.strictEqual(combo(P.matchWindow(binds, "folio", null)), "SUPER ALT + E"),
+  "Files opened in the terminal's directory matches its launcher": () => {
+    const cwdBinds = P.prepare({ binds: [{ combo: "SUPER SHIFT ALT + F", description: "File manager (cwd)", dispatcher: "exec", arg: "omarchy-launch-files-cwd" }] })
+    assert.strictEqual(combo(P.matchWindow(cwdBinds, "folio", null)), "SUPER SHIFT ALT + F")
+  },
   "TUI window matches by app id": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "org.omarchy.btop", null)), "SUPER SHIFT + T"),
   "gtk-launch inside launch-or-focus resolves to the desktop id": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "orca", null)), "SUPER SHIFT + R"),
   "launch-or-focus matches its literal focus window class": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "com.t3tools.T3Code", null)), "SUPER + E"),
+  "launch-or-focus with -- matches its focus window class": () =>
+    assert.strictEqual(combo(P.matchWindow(binds, "org.example.Gadget", null)), "SUPER + G"),
+  "launch-or-focus with -- matches the command after the separator": () =>
+    assert.strictEqual(combo(P.matchWindow(binds, "gadget", null)), "SUPER + G"),
   "uwsm-app desktop entry strips .desktop suffix to match entry id": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "org.example.App", { id: "example-app.desktop", command: ["example-bin"] })), "SUPER + D"),
   "launch-or-focus ignores wildcard regex focus patterns as literal classes": () => {

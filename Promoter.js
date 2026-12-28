@@ -107,6 +107,8 @@ function signatureForCommand(command, defaults) {
   }
   if (t0 === "omarchy-launch-browser") return { kind: "app", value: String(d.browser || "").toLowerCase(), cmd: t0 }
   if (t0 === "omarchy-launch-nautilus" || t0 === "omarchy-launch-nautilus-cwd") return { kind: "app", value: "nautilus", cmd: t0 }
+  // Omarchy's Files app is folio; its launchers exec it under that window class.
+  if (t0 === "omarchy-launch-files" || t0 === "omarchy-launch-files-cwd") return { kind: "app", value: "folio", cmd: t0 }
   if (t0 === "omarchy-launch-terminal") {
     return d.terminal ? { kind: "app", value: String(d.terminal).toLowerCase(), cmd: t0 } : { kind: "cmd", cmd: t0 }
   }
