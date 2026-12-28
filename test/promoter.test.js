@@ -44,6 +44,8 @@ const tests = {
   },
   "file picker dialog is not the Files window": () =>
     assert.strictEqual(P.matchWindow(binds, "folio-chooser", { id: "folio-chooser.desktop", command: ["folio", "chooser"] }), null),
+  "file picker process is not the Files app": () =>
+    assert.strictEqual(P.matchProcesses(binds, "1 shell folio chooser", 3, true), null),
   "TUI window matches by app id": () =>
     assert.strictEqual(combo(P.matchWindow(binds, "org.omarchy.btop", null)), "SUPER SHIFT + T"),
   "gtk-launch inside launch-or-focus resolves to the desktop id": () =>

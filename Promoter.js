@@ -261,7 +261,7 @@ function matchProcesses(binds, psOutput, maxAgeSeconds, shellOnly) {
     if (!s) continue
     if (s.kind === "cmd" && young[s.cmd] === "cmd") found.push({ score: 2, bind: binds[b] })
     // Tools without a window of their own (hyprpicker): the process is all there is.
-    else if (s.kind === "app" && s.value && young[s.value]) found.push({ score: 1, bind: binds[b] })
+    else if (s.kind === "app" && !s.classOnly && s.value && young[s.value]) found.push({ score: 1, bind: binds[b] })
   }
   return pick(found)
 }
