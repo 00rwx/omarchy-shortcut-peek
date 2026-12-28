@@ -107,6 +107,9 @@ function signatureForCommand(command, defaults) {
   }
   if (t0 === "omarchy-launch-browser") return { kind: "app", value: String(d.browser || "").toLowerCase(), cmd: t0 }
   if (t0 === "omarchy-launch-nautilus" || t0 === "omarchy-launch-nautilus-cwd") return { kind: "app", value: "nautilus", cmd: t0 }
+  // Omarchy's Files app is folio. Match its window class only: the file picker
+  // (class folio-chooser) runs the same binary.
+  if (t0 === "omarchy-launch-files" || t0 === "omarchy-launch-files-cwd") return { kind: "app", value: "folio", classOnly: true, cmd: t0 }
   if (t0 === "omarchy-launch-terminal") {
     return d.terminal ? { kind: "app", value: String(d.terminal).toLowerCase(), cmd: t0 } : { kind: "cmd", cmd: t0 }
   }
@@ -200,6 +203,7 @@ function matchWindow(binds, cls, entry) {
     var score = 0
     if (s.kind === "app" && s.value) {
       if (s.value === c || s.windowClass === c) score = 20
+      else if (s.classOnly) continue
       else if (entryCmd && s.value === entryCmd) score = 15
       else if (entryId && s.value === entryId) score = 12
     } else if (s.kind === "tui") {
@@ -257,7 +261,7 @@ function matchProcesses(binds, psOutput, maxAgeSeconds, shellOnly) {
     if (!s) continue
     if (s.kind === "cmd" && young[s.cmd] === "cmd") found.push({ score: 2, bind: binds[b] })
     // Tools without a window of their own (hyprpicker): the process is all there is.
-    else if (s.kind === "app" && s.value && young[s.value]) found.push({ score: 1, bind: binds[b] })
+    else if (s.kind === "app" && !s.classOnly && s.value && young[s.value]) found.push({ score: 1, bind: binds[b] })
   }
   return pick(found)
 }
